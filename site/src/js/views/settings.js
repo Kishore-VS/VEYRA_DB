@@ -16,7 +16,7 @@ VIEWS.settings={title:"Device Settings",icon:"settings",poll:5000,
        <p class="fine">VEYRA by Team Tech_Forge · DATANYX'26, MJCET, Banjara Hills, Hyderabad · <a class="link" href="mailto:rayhanhameed5@gmail.com">rayhanhameed5@gmail.com</a></p>`)}`;
     this.filled=false;
     const f=$("[data-prof]",el),msg=$("[data-msg]",el),b=$("[data-save]",el);
-    if(isGitHubPages())b.textContent="Read-only demo";
+    if(isGitHubPages())b.textContent="Unavailable on public site";
     f.onsubmit=async e=>{e.preventDefault();b.disabled=true;msg.className="msg";setText(msg,"Saving…");
       try{ingest(await api("/api/profile",{wearer:$("[data-wearer]",f).value.trim(),area:$("[data-area]",f).value.trim(),risks:$$("[data-risk]",f).filter(i=>i.checked).map(i=>i.dataset.risk)}),false);msg.className="msg ok";setText(msg,"Saved on the device.")}
       catch(x){msg.className="msg err";setText(msg,x.kind==="timeout"?"The device did not confirm. Wait for it to reconnect and check before saving again.":"Not saved. "+x.message+".")}

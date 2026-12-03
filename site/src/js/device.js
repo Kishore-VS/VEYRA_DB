@@ -21,11 +21,13 @@ function logEvent(text){
 class DeviceError extends Error{constructor(kind,msg){super(msg);this.kind=kind}}
 async function api(path,body){
   if(location.protocol==="file:")throw new DeviceError("file","This page was opened as a file, so it cannot reach the device. Run tools/run_dashboard.py, or open http://192.168.4.1 on a device flashed with this version");
-  if(isGitHubPages()&&path!=="/api/state")throw new DeviceError("readonly","The GitHub Pages demo is read-only; changes are not saved to a device");
+  if(isGitHubPages())throw new DeviceError("readonly",path==="/api/state"
+    ?"GitHub Pages cannot connect to a wearable. Join VEYRA-01 Wi-Fi and open http://192.168.4.1 for live readings"
+    :"The GitHub Pages site is read-only; changes are not saved to a device");
   const ac=new AbortController(),to=setTimeout(()=>ac.abort(),TIMEOUT_MS);
   try{
     let r;
-    try{r=await fetch(isGitHubPages()?new URL("demo-state.json",location.href):path,{cache:"no-store",signal:ac.signal,...(body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}:{})})}
+    try{r=await fetch(path,{cache:"no-store",signal:ac.signal,...(body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}:{})})}
     catch(e){throw ac.signal.aborted?new DeviceError("timeout","The device did not answer within "+TIMEOUT_MS/1000+" s"):new DeviceError("network","The device cannot be reached from this network")}
     if(r.status===504)throw new DeviceError("network","The dashboard is running, but the device did not answer. Check the VEYRA-01 Wi-Fi");
     if(!r.ok)throw new DeviceError("http","The device answered with an error (HTTP "+r.status+")");

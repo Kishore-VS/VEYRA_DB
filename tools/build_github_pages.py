@@ -1,14 +1,10 @@
-"""Build a read-only GitHub Pages demo in build/github-pages."""
-import json
+"""Build the static, read-only GitHub Pages site in build/github-pages."""
 import os
 import shutil
-import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.path.join(ROOT, "site")
 OUTPUT = os.path.join(ROOT, "build", "github-pages")
-sys.path.insert(0, os.path.join(ROOT, "mock"))
-from mock_veyra_device import Device  # noqa: E402
 
 
 os.makedirs(OUTPUT, exist_ok=True)
@@ -20,8 +16,8 @@ for name in os.listdir(SITE):
     else:
         shutil.copy2(source, target)
 
-with open(os.path.join(OUTPUT, "demo-state.json"), "w", encoding="utf-8", newline="\n") as f:
-    json.dump(Device("cattle_fever").state(), f, ensure_ascii=False, separators=(",", ":"))
-    f.write("\n")
+demo_state = os.path.join(OUTPUT, "demo-state.json")
+if os.path.exists(demo_state):
+    os.remove(demo_state)
 
-print(f"GitHub Pages demo built in {OUTPUT}")
+print(f"GitHub Pages site built in {OUTPUT}")

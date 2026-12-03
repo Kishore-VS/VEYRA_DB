@@ -1,4 +1,4 @@
-name: Deploy VEYRA demo to GitHub Pages
+name: Deploy VEYRA website to GitHub Pages
 
 on:
   push:

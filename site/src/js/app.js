@@ -24,11 +24,13 @@ function route(focus){
 }
 function refresh(){
   const box=$("#view .page");if(!box)return;
-  const c=connStatus(),demo=isDemo();
+  const c=connStatus(),demo=isDemo(),githubPages=isGitHubPages();
   document.body.dataset.conn=c;
   setHTML($("#devst"),`<span class="dot t-${c}"><i></i></span><span class="dtx"><b>${esc(deviceName())}</b><small>${c==="live"?"Connected":TAG[c]} · ${esc(deviceIp())}</small></span>`);
   setText($("#uname"),(S&&S.wearer)||"Set up profile");
-  $("#demobar").hidden=!demo;setText($("#demobar"),demo?(isGitHubPages()?"DEMO DATA: public read-only snapshot, not a wearer. Readings are simulated and no changes are saved.":"DEMO DATA: this is a simulator or saved copy, not a wearer. Readings shown are not real measurements."):"");
+  $("#demobar").hidden=!(demo||githubPages);setText($("#demobar"),githubPages
+    ?"PUBLIC SITE: no wearable is connected. Join VEYRA-01 Wi-Fi and open http://192.168.4.1 for live readings."
+    :demo?"DEMO DATA: this is a simulator or saved copy, not a wearer. Readings shown are not real measurements.":"");
   setHTML($("#topst"),tag(c,c==="live"?"Connected":""));
   view.update(box);updatePanel();
 }

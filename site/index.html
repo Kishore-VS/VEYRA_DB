@@ -253,11 +253,13 @@ function logEvent(text){
 class DeviceError extends Error{constructor(kind,msg){super(msg);this.kind=kind}}
 async function api(path,body){
   if(location.protocol==="file:")throw new DeviceError("file","This page was opened as a file, so it cannot reach the device. Run tools/run_dashboard.py, or open http://192.168.4.1 on a device flashed with this version");
-  if(isGitHubPages()&&path!=="/api/state")throw new DeviceError("readonly","The GitHub Pages demo is read-only; changes are not saved to a device");
+  if(isGitHubPages())throw new DeviceError("readonly",path==="/api/state"
+    ?"GitHub Pages cannot connect to a wearable. Join VEYRA-01 Wi-Fi and open http://192.168.4.1 for live readings"
+    :"The GitHub Pages site is read-only; changes are not saved to a device");
   const ac=new AbortController(),to=setTimeout(()=>ac.abort(),TIMEOUT_MS);
   try{
     let r;
-    try{r=await fetch(isGitHubPages()?new URL("demo-state.json",location.href):path,{cache:"no-store",signal:ac.signal,...(body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}:{})})}
+    try{r=await fetch(path,{cache:"no-store",signal:ac.signal,...(body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}:{})})}
     catch(e){throw ac.signal.aborted?new DeviceError("timeout","The device did not answer within "+TIMEOUT_MS/1000+" s"):new DeviceError("network","The device cannot be reached from this network")}
     if(r.status===504)throw new DeviceError("network","The dashboard is running, but the device did not answer. Check the VEYRA-01 Wi-Fi");
     if(!r.ok)throw new DeviceError("http","The device answered with an error (HTTP "+r.status+")");
@@ -992,7 +994,7 @@ VIEWS.settings={title:"Device Settings",icon:"settings",poll:5000,
        <p class="fine">VEYRA by Team Tech_Forge · DATANYX'26, MJCET, Banjara Hills, Hyderabad · <a class="link" href="mailto:rayhanhameed5@gmail.com">rayhanhameed5@gmail.com</a></p>`)}`;
     this.filled=false;
     const f=$("[data-prof]",el),msg=$("[data-msg]",el),b=$("[data-save]",el);
-    if(isGitHubPages())b.textContent="Read-only demo";
+    if(isGitHubPages())b.textContent="Unavailable on public site";
     f.onsubmit=async e=>{e.preventDefault();b.disabled=true;msg.className="msg";setText(msg,"Saving…");
       try{ingest(await api("/api/profile",{wearer:$("[data-wearer]",f).value.trim(),area:$("[data-area]",f).value.trim(),risks:$$("[data-risk]",f).filter(i=>i.checked).map(i=>i.dataset.risk)}),false);msg.className="msg ok";setText(msg,"Saved on the device.")}
       catch(x){msg.className="msg err";setText(msg,x.kind==="timeout"?"The device did not confirm. Wait for it to reconnect and check before saving again.":"Not saved. "+x.message+".")}
@@ -1037,11 +1039,13 @@ function route(focus){
 }
 function refresh(){
   const box=$("#view .page");if(!box)return;
-  const c=connStatus(),demo=isDemo();
+  const c=connStatus(),demo=isDemo(),githubPages=isGitHubPages();
   document.body.dataset.conn=c;
   setHTML($("#devst"),`<span class="dot t-${c}"><i></i></span><span class="dtx"><b>${esc(deviceName())}</b><small>${c==="live"?"Connected":TAG[c]} · ${esc(deviceIp())}</small></span>`);
   setText($("#uname"),(S&&S.wearer)||"Set up profile");
-  $("#demobar").hidden=!demo;setText($("#demobar"),demo?(isGitHubPages()?"DEMO DATA: public read-only snapshot, not a wearer. Readings are simulated and no changes are saved.":"DEMO DATA: this is a simulator or saved copy, not a wearer. Readings shown are not real measurements."):"");
+  $("#demobar").hidden=!(demo||githubPages);setText($("#demobar"),githubPages
+    ?"PUBLIC SITE: no wearable is connected. Join VEYRA-01 Wi-Fi and open http://192.168.4.1 for live readings."
+    :demo?"DEMO DATA: this is a simulator or saved copy, not a wearer. Readings shown are not real measurements.":"");
   setHTML($("#topst"),tag(c,c==="live"?"Connected":""));
   view.update(box);updatePanel();
 }

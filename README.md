@@ -102,7 +102,7 @@ It prints `https://xxxx.cloudfront.net` (live after 5-10 minutes the first time)
 
 ## Public website on GitHub Pages
 
-The public repository deploys a read-only demo snapshot to [GitHub Pages](https://kishore-vs.github.io/VEYRA_DB/). The workflow rebuilds the site and creates synthetic demo readings; it does not use or publish wearer data. The hosted demo supports dashboard navigation and PDF downloads, but check-ins and profile changes cannot be saved to a device. Enable **Settings → Pages → Build and deployment → GitHub Actions** once in the repository to publish it.
+The public repository deploys a static, read-only dashboard to [GitHub Pages](https://kishore-vs.github.io/VEYRA_DB/). It does not publish or simulate readings and cannot connect to the wearable. To see real readings, join the **VEYRA-01** Wi-Fi and open **http://192.168.4.1** on your phone. The workflow rebuilds and deploys the public site on every push to `main`. Enable **Settings → Pages → Build and deployment → GitHub Actions** once in the repository to publish it.
 
 ## Device API
 
